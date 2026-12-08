@@ -14,9 +14,7 @@ body {
   font-family: "Segoe UI", Tahoma, Arial, sans-serif;
   color: var(--text);
   background-color: #0f172a;
-  background-image:
-    linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.82) 55%, rgba(59, 130, 246, 0.78) 100%),
-    url("assets/bg.jpg");
+  background-image: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.82) 55%, rgba(59, 130, 246, 0.78) 100%);
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -163,6 +161,24 @@ input:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.cities::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cities::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.cities::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .city {
@@ -171,4 +187,61 @@ input:focus {
   padding: 6px 12px;
   border-radius: 20px;
   font-size: 0.85rem;
+}
+
+.countries-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  padding: 20px;
+}
+
+.countries-hint {
+  margin: 0 0 16px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.countries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.countries-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.countries-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.countries-list::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.country-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.country-item:hover {
+  background: #eff6ff;
+  color: var(--primary);
 }
