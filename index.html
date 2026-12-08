@@ -6,33 +6,19 @@
     <title>Country Info</title>
     <link rel="stylesheet" href="style.css" />
   </head>
-
   <body>
     <main>
       <header>
         <h1>Country Info</h1>
         <p>Choose a country to display its info</p>
       </header>
-
       <div id="countrySelect">
-        <button type="button" id="selectTrigger" aria-expanded="false">
-          <span id="selectLabel">Choose a country from the list...</span>
-          <span class="arrow">▼</span>
-        </button>
-
-        <div id="countryDropdown" class="dropdown-menu">
-          <div class="dropdown-search">
-            <input type="text" id="countryInput" placeholder="Search for a country..." autocomplete="off" />
-          </div>
-          <div id="countriesList" class="countries-list"></div>
-        </div>
+        <input type="text"id="countryInput"placeholder="Search or choose a country..."autocomplete="off"/>
       </div>
-
       <section id="resultArea">
         <p>Choose a country from the list to continue</p>
       </section>
     </main>
-
     <script src="script.js"></script>
   </body>
 </html>
