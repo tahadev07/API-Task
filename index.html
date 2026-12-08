@@ -15,13 +15,17 @@
       </header>
 
       <div id="countrySelect">
-        <input
-          type="text"
-          id="countryInput"
-          placeholder="Search or choose a country..."
-          autocomplete="off"
-        />
-        <div id="countriesDropdown"></div>
+        <button type="button" id="selectTrigger" aria-expanded="false">
+          <span id="selectLabel">Choose a country from the list...</span>
+          <span class="arrow">▼</span>
+        </button>
+
+        <div id="countryDropdown" class="dropdown-menu">
+          <div class="dropdown-search">
+            <input type="text" id="countryInput" placeholder="Search for a country..." autocomplete="off" />
+          </div>
+          <div id="countriesList" class="countries-list"></div>
+        </div>
       </div>
 
       <section id="resultArea">

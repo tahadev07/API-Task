@@ -1,11 +1,15 @@
 const BASE_URL = "https://countriesnow.space/api/v0.1/countries";
 const $ = (id) => document.getElementById(id);
 
+const countrySelect = $("countrySelect");
+const selectTrigger = $("selectTrigger");
+const selectLabel = $("selectLabel");
 const countryInput = $("countryInput");
-const countriesDropdown = $("countriesDropdown");
-let countriesArray = [];
+const countriesList = $("countriesList");
 const resultArea = $("resultArea");
 
+let countriesArray = [];
+let countriesPromise = null;
 const countriesMap = new Map();
 let lastCountry = "";
 let controller = null;
@@ -28,8 +32,6 @@ async function fetchAPI(path, signal) {
 }
 
 const safeFetch = (path, signal) => fetchAPI(path, signal).catch(() => null);
-
-let countriesPromise = null;
 
 async function loadCountries() {
   if (countriesArray.length) return true;
@@ -68,7 +70,7 @@ async function loadCountryDetails(rawName, force = false) {
   const { signal } = controller;
 
   lastCountry = name;
-  countryInput.value = name;
+  selectLabel.textContent = name;
 
   if (!force && matched?.cities) {
     return renderCard({
@@ -118,23 +120,17 @@ function renderCountriesList(filter = "") {
     ? countriesArray.filter((c) => c.name.toLowerCase().includes(q))
     : countriesArray;
 
-  countriesDropdown.innerHTML = `
-    <div class="countries-box">
-      <p class="countries-hint">Choose a country from the list to continue</p>
-      <div class="countries-list">
-        ${
-          list.length
-            ? list
-                .map(
-                  (c) =>
-                    `<button type="button" class="country-item" data-country="${esc(c.name)}">${esc(c.name)}</button>`,
-                )
-                .join("")
-            : `<p class="countries-hint">No matching countries found.</p>`
-        }
-      </div>
-    </div>
-  `;
+  countriesList.innerHTML = list.length
+    ? list
+        .map(
+          (c) => `
+            <button type="button" class="country-item" data-country="${esc(c.name)}">
+              ${c.flag ? `<img class="country-flag" src="${esc(c.flag)}" alt="" loading="lazy" onerror="this.remove()" />` : ""}
+              <span>${esc(c.name)}</span>
+            </button>`,
+        )
+        .join("")
+    : `<p class="countries-hint">No matching countries found.</p>`;
 }
 
 function renderCard({ name, capital, cities, flag }) {
@@ -167,17 +163,53 @@ function renderError(name) {
     </div>`;
 }
 
-countriesDropdown.addEventListener("click", (e) => {
-  e.stopPropagation();
+async function openDropdown() {
+  countrySelect.classList.add("open");
+  selectTrigger.setAttribute("aria-expanded", "true");
 
+  if (!countriesArray.length) {
+    countriesList.innerHTML = `<p class="countries-hint">Loading countries...</p>`;
+    const ok = await loadCountries();
+    if (!countrySelect.classList.contains("open")) return;
+    if (!ok) {
+      countriesList.innerHTML = `
+        <div class="countries-hint">
+          <p>Could not load countries list.</p>
+          <button type="button" class="retry-btn" data-retry-list>Try Again</button>
+        </div>`;
+      return;
+    }
+  }
+
+  renderCountriesList(countryInput.value);
+}
+
+function closeDropdown() {
+  countrySelect.classList.remove("open");
+  selectTrigger.setAttribute("aria-expanded", "false");
+}
+
+selectTrigger.addEventListener("click", () => {
+  if (countrySelect.classList.contains("open")) {
+    closeDropdown();
+  } else {
+    openDropdown();
+  }
+});
+
+countriesList.addEventListener("click", (e) => {
   const retryListBtn = e.target.closest("[data-retry-list]");
-  if (retryListBtn) return showCountriesOnClick();
+  if (retryListBtn) {
+    e.stopPropagation();
+    return openDropdown();
+  }
 
   const countryBtn = e.target.closest("[data-country]");
   if (countryBtn) {
-    countriesDropdown.innerHTML = "";
-    countryInput.blur();
-    loadCountryDetails(countryBtn.dataset.country);
+    const name = countryBtn.dataset.country;
+    countryInput.value = "";
+    closeDropdown();
+    loadCountryDetails(name);
   }
 });
 
@@ -186,49 +218,24 @@ resultArea.addEventListener("click", (e) => {
   if (retryBtn) return loadCountryDetails(retryBtn.dataset.retry, true);
 });
 
-countryInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    countriesDropdown.innerHTML = "";
-    countryInput.blur();
-    loadCountryDetails(countryInput.value, true);
-  }
-});
-
 countryInput.addEventListener("input", () => {
-  controller?.abort();
-  lastCountry = "";
-  if (!countriesArray.length) return showCountriesOnClick();
+  if (!countriesArray.length) return openDropdown();
   renderCountriesList(countryInput.value);
 });
 
-async function showCountriesOnClick() {
-  if (countriesDropdown.querySelector(".countries-box, [data-loading-list]"))
-    return;
-
-  if (!countriesArray.length) {
-    countriesDropdown.innerHTML = `<div class="loading" data-loading-list><p>Loading countries...</p></div>`;
-    const ok = await loadCountries();
-    if (!countriesDropdown.querySelector("[data-loading-list]")) return;
-    if (!ok) {
-      countriesDropdown.innerHTML = `
-        <div class="error">
-          <p>Could not load countries list. Check your connection and try again.</p>
-          <button class="retry-btn" data-retry-list>Try Again</button>
-        </div>`;
-      return;
-    }
+countryInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const val = countryInput.value;
+    countryInput.value = "";
+    closeDropdown();
+    loadCountryDetails(val, true);
   }
-
-  renderCountriesList(lastCountry ? "" : countryInput.value);
-}
-
-countryInput.addEventListener("focus", showCountriesOnClick);
-countryInput.addEventListener("click", showCountriesOnClick);
+});
 
 document.addEventListener("click", (e) => {
-  if (!e.target.closest("#countrySelect")) {
-    countriesDropdown.innerHTML = "";
+  if (!countrySelect.contains(e.target)) {
+    closeDropdown();
   }
 });
 
