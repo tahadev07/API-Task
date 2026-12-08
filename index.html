@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Country Info</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <main>
+      <header>
+        <h1>Country Info</h1>
+        <p>Choose a country to display its info</p>
+      </header>
+
+      <div id="countrySelect">
+        <input type="text"id="countryInput"list="countriesList"placeholder="Search or choose a country..."autocomplete="off"/>
+        <datalist id="countriesList"></datalist>
+      </div>
+
+      <section id="resultArea">
+        <p>Choose a country from the list to continue</p>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
