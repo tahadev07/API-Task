@@ -28,18 +28,30 @@ async function fetchAPI(path, signal) {
 
 const safeFetch = (path, signal) => fetchAPI(path, signal).catch(() => null);
 
-async function loadCountries() {
-  try {
-    const data = await fetchAPI("/info?returns=capital,flag");
-    const sorted = data
-      .filter((c) => c?.name)
-      .sort((a, b) => a.name.localeCompare(b.name));
+let countriesPromise = null;
 
-    sorted.forEach((c) => countriesMap.set(c.name.toLowerCase(), c));
-    countriesArray = sorted;
-  } catch (err) {
-    console.error("Failed to load countries:", err);
-  }
+async function loadCountries() {
+  if (countriesArray.length) return true;
+  if (countriesPromise) return countriesPromise;
+
+  countriesPromise = (async () => {
+    try {
+      const data = await fetchAPI("/info?returns=capital,flag");
+      const sorted = data
+        .filter((c) => c?.name)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      sorted.forEach((c) => countriesMap.set(c.name.toLowerCase(), c));
+      countriesArray = sorted;
+      return true;
+    } catch (err) {
+      console.error("Failed to load countries:", err);
+      countriesPromise = null;
+      return false;
+    }
+  })();
+
+  return countriesPromise;
 }
 
 async function loadCountryDetails(rawName, force = false) {
@@ -155,6 +167,9 @@ function renderError(name) {
 }
 
 resultArea.addEventListener("click", (e) => {
+  const retryListBtn = e.target.closest("[data-retry-list]");
+  if (retryListBtn) return showCountriesOnClick();
+
   const retryBtn = e.target.closest("[data-retry]");
   if (retryBtn) return loadCountryDetails(retryBtn.dataset.retry, true);
 
@@ -172,13 +187,28 @@ countryInput.addEventListener("keydown", (e) => {
 countryInput.addEventListener("input", () => {
   controller?.abort();
   lastCountry = "";
+  if (!countriesArray.length) return showCountriesOnClick();
   renderCountriesList(countryInput.value);
 });
 
-function showCountriesOnClick() {
-  if (countriesArray.length && !resultArea.querySelector(".countries-box")) {
-    renderCountriesList(lastCountry ? "" : countryInput.value);
+async function showCountriesOnClick() {
+  if (resultArea.querySelector(".countries-box, [data-loading-list]")) return;
+
+  if (!countriesArray.length) {
+    resultArea.innerHTML = `<div class="loading" data-loading-list><p>Loading countries...</p></div>`;
+    const ok = await loadCountries();
+    if (!resultArea.querySelector("[data-loading-list]")) return;
+    if (!ok) {
+      resultArea.innerHTML = `
+        <div class="error">
+          <p>Could not load countries list. Check your connection and try again.</p>
+          <button class="retry-btn" data-retry-list>Try Again</button>
+        </div>`;
+      return;
+    }
   }
+
+  renderCountriesList(lastCountry ? "" : countryInput.value);
 }
 
 countryInput.addEventListener("focus", showCountriesOnClick);
