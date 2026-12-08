@@ -2,6 +2,7 @@ const BASE_URL = "https://countriesnow.space/api/v0.1/countries";
 const $ = (id) => document.getElementById(id);
 
 const countryInput = $("countryInput");
+const countriesDropdown = $("countriesDropdown");
 let countriesArray = [];
 const resultArea = $("resultArea");
 
@@ -117,7 +118,7 @@ function renderCountriesList(filter = "") {
     ? countriesArray.filter((c) => c.name.toLowerCase().includes(q))
     : countriesArray;
 
-  resultArea.innerHTML = `
+  countriesDropdown.innerHTML = `
     <div class="countries-box">
       <p class="countries-hint">Choose a country from the list to continue</p>
       <div class="countries-list">
@@ -166,20 +167,30 @@ function renderError(name) {
     </div>`;
 }
 
-resultArea.addEventListener("click", (e) => {
+countriesDropdown.addEventListener("click", (e) => {
+  e.stopPropagation();
+
   const retryListBtn = e.target.closest("[data-retry-list]");
   if (retryListBtn) return showCountriesOnClick();
 
+  const countryBtn = e.target.closest("[data-country]");
+  if (countryBtn) {
+    countriesDropdown.innerHTML = "";
+    countryInput.blur();
+    loadCountryDetails(countryBtn.dataset.country);
+  }
+});
+
+resultArea.addEventListener("click", (e) => {
   const retryBtn = e.target.closest("[data-retry]");
   if (retryBtn) return loadCountryDetails(retryBtn.dataset.retry, true);
-
-  const countryBtn = e.target.closest("[data-country]");
-  if (countryBtn) loadCountryDetails(countryBtn.dataset.country);
 });
 
 countryInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
+    countriesDropdown.innerHTML = "";
+    countryInput.blur();
     loadCountryDetails(countryInput.value, true);
   }
 });
@@ -192,14 +203,15 @@ countryInput.addEventListener("input", () => {
 });
 
 async function showCountriesOnClick() {
-  if (resultArea.querySelector(".countries-box, [data-loading-list]")) return;
+  if (countriesDropdown.querySelector(".countries-box, [data-loading-list]"))
+    return;
 
   if (!countriesArray.length) {
-    resultArea.innerHTML = `<div class="loading" data-loading-list><p>Loading countries...</p></div>`;
+    countriesDropdown.innerHTML = `<div class="loading" data-loading-list><p>Loading countries...</p></div>`;
     const ok = await loadCountries();
-    if (!resultArea.querySelector("[data-loading-list]")) return;
+    if (!countriesDropdown.querySelector("[data-loading-list]")) return;
     if (!ok) {
-      resultArea.innerHTML = `
+      countriesDropdown.innerHTML = `
         <div class="error">
           <p>Could not load countries list. Check your connection and try again.</p>
           <button class="retry-btn" data-retry-list>Try Again</button>
@@ -213,5 +225,11 @@ async function showCountriesOnClick() {
 
 countryInput.addEventListener("focus", showCountriesOnClick);
 countryInput.addEventListener("click", showCountriesOnClick);
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#countrySelect")) {
+    countriesDropdown.innerHTML = "";
+  }
+});
 
 loadCountries();

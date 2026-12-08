@@ -48,7 +48,7 @@ input {
   display: block;
   width: 100%;
   max-width: 460px;
-  margin: 0 auto 30px;
+  margin: 0;
   padding: 14px 20px;
   font-size: 1rem;
   color: #ffffff;
@@ -73,6 +73,14 @@ input:focus {
   position: relative;
   max-width: 460px;
   margin: 0 auto 30px;
+}
+
+#countriesDropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 100;
 }
 
 #resultArea > p {
@@ -208,7 +216,7 @@ input:focus {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 340px;
+  max-height: min(340px, 40vh);
   overflow-y: auto;
   padding-right: 6px;
   scrollbar-width: thin;
